@@ -1,24 +1,35 @@
-// Menus en DOM : accueil, configuration de session, réglages, records, commandes, pause, résultats, championnat.
+// Menus en DOM : signalétique de mur des stands (titre sur plaque, actions en texte), affiches de circuit, réglages, records, commandes, pause, résultats, championnat.
 (function () {
   const A = (globalThis.MGP = globalThis.MGP || {});
+  const GAME = 'Genou à Terre';
   const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const hex = c => '#' + c.toString(16).padStart(6, '0');
   const KINDS = { race: 'Course', tt: 'Contre-la-montre', champ: 'Championnat', practice: 'Essais libres' };
 
+  // Réglages qualité : écrit dans Q (assets/quality.js), prévient le moteur de rendu, puis sauvegarde
+  const qSet = (k, v) => {
+    const GS = window.GameSettings; if (!GS) return;
+    GS.Q[k] = v;
+    dispatchEvent(new CustomEvent('gamesettings', { detail: { ...GS.Q } }));
+    import('../../assets/quality.js').then(m => m.save());
+  };
+
   A.Menus = {
     init(container, app) {
       this.app = app; this.root = el('div', 'menu', container); this.root.style.display = 'none';
-      // sélecteur d'image de fond : dégradé uniquement (aucun fichier externe)
+      this._ol = {}; // contours des circuits (affiches), calculés à la demande
       return this;
     },
-    hide() { this.root.style.display = 'none'; this.root.innerHTML = ''; this.open = false; },
+    hide() { this.root.style.display = 'none'; this.root.innerHTML = ''; this.open = false; if (this.app.hud) this.app.hud.root.classList.remove('covered'); },
     _screen(title, sub) {
-      this.root.innerHTML = ''; this.root.style.display = 'flex'; this.open = true;
-      const p = el('div', 'panel', this.root); el('h1', '', p, title); if (sub) el('div', 'sub', p, sub);
+      this.root.innerHTML = ''; this.root.className = 'menu'; this.root.style.display = 'flex'; this.open = true;
+      if (this.app.hud) this.app.hud.root.classList.add('covered'); // minicarte et HUD masqués sous un menu
+      const p = el('div', 'panel', this.root); el('h1', 'plate', p, title); if (sub) el('div', 'sub', p, sub);
       return p;
     },
-    _btn(p, text, fn, cls) { const b = el('button', cls || '', p, text); b.onclick = () => { this.app.unlock(); fn(); }; return b; },
+    // action : texte seul, en grotesque condensée ; « primary » = l'accent unique (une seule par écran)
+    _btn(p, text, fn, cls) { const b = el('button', cls || '', p, text); b.type = 'button'; b.onclick = () => { this.app.unlock(); fn(); }; return b; },
 
     // ---------- champs de formulaire ----------
     _row(p, label) { const r = el('label', 'row', p); el('span', '', r, label); return r; },
@@ -27,6 +38,17 @@
       opts.forEach(o => { const e = el('option', '', s, o[1]); e.value = o[0]; });
       s.value = obj[key]; s.onchange = () => { obj[key] = num ? +s.value : s.value; this.app.saveSet(); };
       return s;
+    },
+    // choix sur une seule ligne, libellé au-dessus : aucune option cachée
+    _seg(p, label, opts, cur, onpick) {
+      const r = el('div', 'row stack', p); el('span', '', r, label);
+      const g = el('div', 'seg', r);
+      opts.forEach(([v, n]) => {
+        const on = String(v) === String(cur), b = el('button', on ? 'sel' : '', g, n);
+        b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+        b.onclick = () => { this.app.unlock(); onpick(v); };
+      });
+      return g;
     },
     _rng(p, label, min, max, step, obj, key, fmt) {
       const r = this._row(p, label), i = el('input', '', r), v = el('em', '', r);
@@ -56,27 +78,51 @@
       this._chk(p, 'Trajectoire idéale', s.assists, 'line'); this._chk(p, 'ABS', s.assists, 'abs'); this._chk(p, 'Antipatinage', s.assists, 'tc');
       this._chk(p, 'Anti-wheelie', s.assists, 'wheelie'); this._chk(p, 'Boîte automatique', s.assists, 'auto'); this._chk(p, 'Limiteur dans les stands', s.assists, 'limiter');
     },
-    _gfx(p, s) {
-      el('h2', '', p, 'Affichage');
-      this._chk(p, 'Ombres', s, 'shadows'); this._chk(p, 'Rétroviseurs', s, 'mirrors');
+
+    // Tracé du circuit au trait fin (contour calculé par A.Track, mis en cache)
+    _outline(d) {
+      if (!this._ol[d.id]) {
+        const t = new A.Track(d), N = t.N;
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+        for (let i = 0; i < N; i += 4) { x0 = Math.min(x0, t.px[i]); x1 = Math.max(x1, t.px[i]); z0 = Math.min(z0, t.pz[i]); z1 = Math.max(z1, t.pz[i]); }
+        const k = 170 / Math.max(x1 - x0, z1 - z0), ox = (200 - (x1 - x0) * k) / 2, oz = (200 - (z1 - z0) * k) / 2;
+        let p = '';
+        for (let i = 0; i < N; i += 3) p += (i ? 'L' : 'M') + ((t.px[i] - x0) * k + ox).toFixed(1) + ' ' + ((t.pz[i] - z0) * k + oz).toFixed(1);
+        this._ol[d.id] = `<path class="ink" d="${p}Z"/>`;
+      }
+      return this._ol[d.id];
+    },
+    _posters(p, s, kind) {
+      el('h2', '', p, 'Circuit');
+      const g = el('div', 'posters', p);
+      A.TRACK_DEFS.forEach(d => {
+        const on = s.track === d.id, b = el('button', 'poster', g);
+        b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', d.name + ', ' + d.country);
+        b.innerHTML = `<span class="pk">Grand Prix</span><svg viewBox="0 0 200 200" aria-hidden="true">${this._outline(d)}</svg><b>${esc(d.name)}</b><small>${esc(d.country)}</small>`;
+        b.onclick = () => { this.app.unlock(); s.track = d.id; this.app.saveSet(); this.setup(kind); };
+      });
     },
 
     // ---------- écrans ----------
     main() {
-      const p = this._screen('MOTO GP', 'Simulation de MotoGP — 8 circuits, 22 pilotes, inclinaison réaliste'); p.classList.add('main'); // cible du bloc de présentation (assets/driving-base.js)
+      const p = this._screen(GAME, 'Grand Prix moto'); p.classList.add('main'); // cible du bloc de présentation (assets/driving-base.js)
+      this.root.classList.add('home');
+      const d = A.TRACK_DEFS.find(x => x.id === this.app.set.track) || A.TRACK_DEFS[0];
+      const side = el('div', 'side', this.root);
+      side.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${this._outline(d)}</svg><b>${esc(d.name)}</b><small>${esc(d.country)}</small>`;
       const ch = A.Champ.state();
-      this._btn(p, 'Course', () => this.setup('race'));
-      this._btn(p, 'Contre-la-montre', () => this.setup('tt'));
+      this._btn(p, 'Jouer', () => this.setup('race'), 'primary');
       this._btn(p, ch && !A.Champ.finished() ? `Championnat — manche ${ch.round + 1}/${A.TRACK_DEFS.length}` : 'Championnat', () => this.champ());
+      this._btn(p, 'Contre-la-montre', () => this.setup('tt'));
       this._btn(p, 'Essais libres', () => this.setup('practice'));
-      this._btn(p, 'Aides & audio', () => this.settings(), 'alt'); this._btn(p, 'Records', () => this.records(), 'alt');
+      this._btn(p, 'Réglages', () => this.settings());
     },
 
     setup(kind) {
       const s = this.app.set, p = this._screen(KINDS[kind], kind === 'champ' ? (A.Champ.track() || {}).name : 'Configuration');
+      if (kind !== 'champ') this._posters(p, s, kind);
       const g = el('div', 'cols', p), a = el('div', 'col', g), b = el('div', 'col', g);
       el('h2', '', a, 'Session');
-      if (kind !== 'champ') this._sel(a, 'Circuit', A.TRACK_DEFS.map(d => [d.id, `${d.name} (${d.country})`]), s, 'track');
       if (kind === 'race' || kind === 'champ') {
         this._sel(a, 'Tours', [[3, '3'], [5, '5'], [8, '8'], [12, '12'], [20, '20']], s, 'laps', true);
         this._sel(a, 'Difficulté des bots', A.DIFFS.map((d, i) => [i, d.name]), s, 'diff', true);
@@ -94,14 +140,33 @@
       this._rng(b, 'Répartition freins (av.)', 0.5, 0.8, 0.01, s.setup, 'bias', v => Math.round(v * 100) + ' %');
       this._rng(b, 'Pression AV (psi)', 18, 25, 0.5, s.setup, 'pF'); this._rng(b, 'Pression AR (psi)', 18, 25, 0.5, s.setup, 'pR');
       const row = el('div', 'actions', p);
-      this._btn(row, 'Démarrer', () => this.app.start(kind)); this._btn(row, 'Retour', () => this.main(), 'alt');
+      this._btn(row, 'Retour', () => this.main(), 'alt'); this._btn(row, 'Départ', () => this.app.start(kind), 'primary');
     },
 
+    // Réglages du jeu : qualité (assets/quality.js) et réglages propres au jeu. Accessible de l'accueil et de la pause.
     settings(back) {
-      const s = this.app.set, p = this._screen('Réglages');
+      const s = this.app.set, GS = window.GameSettings, Q = GS ? GS.Q : { mode: 'moyen', shadows: true, dist: 'normal', small: true, fps30: false, guide: 'both' };
+      const p = this._screen('Réglages', 'Qualité graphique, audio et aides');
       const g = el('div', 'cols', p), a = el('div', 'col', g), b = el('div', 'col', g);
-      this._audio(a, s); this._assists(b, s); this._gfx(b, s);
+      el('h2', '', a, 'Qualité');
+      const again = () => this.settings(back);
+      this._seg(a, 'Qualité', [['auto', 'Auto'], ['haut', 'Haut'], ['moyen', 'Moyen'], ['bas', 'Bas']], Q.mode, v => { qSet('mode', v); again(); });
+      this._seg(a, 'Ombres', [[true, 'Oui'], [false, 'Non']], Q.shadows, v => { qSet('shadows', v); s.shadows = v; this.app.saveSet(); again(); });
+      this._seg(a, 'Distance', [['court', 'Courte'], ['normal', 'Normale'], ['long', 'Longue']], Q.dist, v => { qSet('dist', v); again(); });
+      this._seg(a, 'Petits objets', [[true, 'Oui'], [false, 'Non']], Q.small, v => { qSet('small', v); again(); });
+      this._seg(a, 'Images/s', [[false, '60'], [true, '30']], Q.fps30, v => { qSet('fps30', v); again(); });
+      if (['1', 'sol'].includes(document.documentElement.dataset.guide)) this._seg(a, 'Guidage', [['haut', 'Flèche'], ['sol', 'Tracé au sol'], ['both', 'Les deux'], ['none', 'Rien']], Q.guide, v => { qSet('guide', v); again(); });
+      this._audio(b, s); this._assists(b, s); el('h2', '', b, 'Affichage'); this._chk(b, 'Rétroviseurs', s, 'mirrors');
+      const links = el('div', 'links', p);
+      this._btn(links, 'Records', () => this.records(), 'link'); this._btn(links, 'Commandes', () => this.controls(), 'link');
       const row = el('div', 'actions', p); this._btn(row, 'Retour', back || (() => this.main()), 'alt');
+    },
+
+    controls() {
+      const p = this._screen('Commandes', 'Clavier AZERTY · manette Xbox');
+      const src = ((document.querySelector('script[data-driving]') || { dataset: {} }).dataset.controls) || '';
+      src.split('|').filter(Boolean).forEach(l => (l.startsWith('#') ? el('h2', '', p, l.slice(1).trim()) : el('div', 'line cmd', p, l)));
+      this._btn(el('div', 'actions', p), 'Retour', () => this.settings(), 'alt');
     },
 
     records() {
@@ -111,7 +176,7 @@
         const x = r[d.id], tr = el('tr', '', t);
         tr.innerHTML = `<td>${d.name}</td><td>${x ? A.fmt(x.best) : '—'}</td>` + [0, 1, 2].map(i => `<td>${x && x.sectors ? x.sectors[i].toFixed(2) : '—'}</td>`).join('') + `<td>${x ? A.COMPOUNDS[x.compound].name : '—'}</td>`;
       });
-      this._btn(el('div', 'actions', p), 'Retour', () => this.main(), 'alt');
+      this._btn(el('div', 'actions', p), 'Retour', () => this.settings(), 'alt');
     },
 
     champ() {
@@ -120,7 +185,7 @@
       const done = A.Champ.finished(), p = this._screen('Championnat', done ? 'Saison terminée' : 'Prochaine manche : ' + A.Champ.track().name);
       this.champTable(p);
       const row = el('div', 'actions', p);
-      if (!done) { this._btn(row, 'Réglages de la manche', () => this.setup('champ')); }
+      if (!done) { this._btn(row, 'Réglages de la manche', () => this.setup('champ'), 'primary'); }
       this._btn(row, 'Nouveau championnat', () => { A.Champ.reset(); this.champ(); }, 'alt'); this._btn(row, 'Retour', () => this.main(), 'alt');
     },
 
@@ -133,15 +198,15 @@
     },
 
     pause() {
-      const p = this._screen('Pause');
-      this._btn(p, 'Reprendre', () => this.app.resume());
-      this._btn(p, 'Recommencer', () => this.app.restart(), 'alt');
-      this._btn(p, 'Audio & aides', () => this.settings(() => this.pause()), 'alt');
-      this._btn(p, 'Quitter vers le menu', () => this.app.quit(), 'alt');
+      const p = this._screen('Pause'); p.classList.add('big');
+      this._btn(p, 'Retour en piste', () => this.app.resume(), 'primary');
+      this._btn(p, 'Recommencer', () => this.app.restart());
+      this._btn(p, 'Réglages', () => this.settings(() => this.pause()));
+      this._btn(p, 'Quitter vers le menu', () => this.app.quit());
     },
 
     results(race, kind, info) {
-      const p = this._screen(info.title, info.sub), t = el('table', 'res', p);
+      const p = this._screen(info.title, info.sub), t = el('table', 'res', p); p.classList.add('big');
       el('tr', '', t).innerHTML = '<th>#</th><th>Pilote</th><th>Écurie</th><th>Tours</th><th>Temps</th><th>Meilleur</th><th>Pén.</th><th>Pts</th>';
       race.results.forEach(r => {
         const c = r.car, best = race.fastest && race.fastest.car === c;
@@ -149,14 +214,14 @@
       });
       if (info.champ) this.champTable(p);
       const row = el('div', 'actions', p);
-      (info.buttons || []).forEach(b => this._btn(row, b[0], b[1], b[2]));
+      (info.buttons || []).forEach((b, i) => this._btn(row, b[0], b[1], i === 0 ? 'primary' : (b[2] || '')));
     },
 
     // écran simple (fin de qualifs, fin d'essais)
     summary(title, sub, lines, buttons) {
-      const p = this._screen(title, sub);
+      const p = this._screen(title, sub); p.classList.add('big');
       lines.forEach(l => el('div', 'line', p, l));
-      const row = el('div', 'actions', p); buttons.forEach(b => this._btn(row, b[0], b[1], b[2]));
+      const row = el('div', 'actions', p); buttons.forEach((b, i) => this._btn(row, b[0], b[1], i === 0 ? 'primary' : (b[2] || '')));
     },
   };
 })();
