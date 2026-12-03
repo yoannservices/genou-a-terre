@@ -1,6 +1,6 @@
 // Virage à régime constant : pour chaque vitesse, braquage plein (clavier) -> accélération latérale, inclinaison, glissement, chute ?
 const path = require('path');
-globalThis.THREE = require('../../apex-gp/vendor/three.min.js');
+globalThis.THREE = require('../../point-de-corde/vendor/three.min.js');
 ['util.js', 'config.js', 'tires.js', 'carPhysics.js', 'damage.js', 'car.js'].forEach(f => require(path.join('..', 'src', f)));
 const A = globalThis.MGP;
 for (const mode of ['arcade']) for (const kmh of [60, 120, 200, 280]) for (const st of [0.3, 0.6, 1]) {

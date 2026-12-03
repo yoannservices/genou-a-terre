@@ -1,6 +1,6 @@
 // Moto seule en auto-pilote : tour complet, vitesse, inclinaison max, chutes. Usage : node solo.js [circuit] [tours] [niveau]
 const path = require('path');
-globalThis.THREE = require('../../apex-gp/vendor/three.min.js');
+globalThis.THREE = require('../../point-de-corde/vendor/three.min.js');
 ['util.js', 'config.js', 'tires.js', 'carPhysics.js', 'damage.js', 'car.js', 'tracks.js', 'track.js', 'racingLine.js', 'driver.js', 'collision.js', 'debris.js', 'rules.js', 'pitStop.js', 'adaptive.js', 'race.js'].forEach(f => require(path.join('..', 'src', f)));
 const A = globalThis.MGP;
 const id = process.argv[2] || 'mugello', laps = +process.argv[3] || 2, lv = +(process.argv[4] ?? 2);

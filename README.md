@@ -2,11 +2,11 @@
 
 Ancien nom : Moto GP. Grand Prix moto dans le navigateur.
 
-Simulation de MotoGP dans le navigateur (Three.js r186 via `assets/three-compat.js`). Même structure qu'Apex GP, moto et pilote repris de `moto-rider`. Équipes et pilotes fictifs, 8 circuits inspirés de vrais circuits (Mugello, Assen, Phillip Island, Jerez, Le Mans, Sachsenring, Silverstone, COTA : tracés approchés, pas des relevés).
+Simulation de MotoGP dans le navigateur (Three.js r186 via `assets/three-compat.js`). Même structure qu'Apex GP, moto et pilote repris de `route-des-cols`. Équipes et pilotes fictifs, 8 circuits inspirés de vrais circuits (Mugello, Assen, Phillip Island, Jerez, Le Mans, Sachsenring, Silverstone, COTA : tracés approchés, pas des relevés).
 
 ## Lancer
 
-Lancer : depuis `web/`, `npx --yes http-server . -p 5180 -c-1 -o`, puis http://localhost:5180/loisirs/moto-gp/ (configuration `site` de `web/.claude/launch.json`).
+Lancer : depuis `web/`, `npx --yes http-server . -p 5180 -c-1 -o`, puis http://localhost:5180/loisirs/genou-a-terre/ (configuration `site` de `web/.claude/launch.json`).
 
 Raccourci de test : `index.html#race,mugello` (modes `race|tt|practice|champ`, météo `rain|cloud|dynamic`, `night`, `rolling`, circuit `mugello|assen|phillip|jerez|lemans|sachsen|silverstone|cota`).
 
@@ -18,7 +18,7 @@ Touches : Z gaz, S frein, Q/D pencher, Espace frein arrière, E/F rapports, X st
 
 ## Tests (Node, sans rendu)
 
-`node test/tracks-check.js` · `node test/steady.js` (virage stabilisé par vitesse et niveau) · `node test/solo.js [circuit] [tours] [niveau]` · `node test/race-check.js [circuit] [tours] [niveau]`. Les tests chargent Three depuis `../apex-gp/vendor/three.min.js`.
+`node test/tracks-check.js` · `node test/steady.js` (virage stabilisé par vitesse et niveau) · `node test/solo.js [circuit] [tours] [niveau]` · `node test/race-check.js [circuit] [tours] [niveau]`. Les tests chargent Three depuis `../point-de-corde/vendor/three.min.js`.
 
 ## Freinage, virage et pilote
 

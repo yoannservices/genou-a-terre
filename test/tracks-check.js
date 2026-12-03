@@ -1,6 +1,6 @@
 // Vérifie fermeture, longueur, auto-intersections (séparation) et trace un aperçu ASCII de chaque circuit.
 const path = require('path');
-globalThis.THREE = require(path.join(__dirname, '../../apex-gp/vendor/three.min.js'));
+globalThis.THREE = require(path.join(__dirname, '../../point-de-corde/vendor/three.min.js'));
 require('../src/util.js'); require('../src/config.js'); require('../src/tracks.js');
 const A = globalThis.MGP;
 const plot = process.argv.includes('--plot');

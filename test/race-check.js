@@ -1,6 +1,6 @@
 // Course complète sans rendu : 20 voitures, départ, collisions, stands, safety car, classement. Usage : node race-check.js [circuit] [tours] [niveau] [pluie 0-1]
 const path = require('path');
-globalThis.THREE = require('../../apex-gp/vendor/three.min.js');
+globalThis.THREE = require('../../point-de-corde/vendor/three.min.js');
 ['util.js', 'config.js', 'tires.js', 'carPhysics.js', 'damage.js', 'car.js', 'tracks.js', 'track.js', 'racingLine.js', 'driver.js', 'collision.js', 'debris.js', 'rules.js', 'pitStop.js', 'adaptive.js', 'race.js'].forEach(f => require(path.join('..', 'src', f)));
 const A = globalThis.MGP;
 const id = process.argv[2] || 'mugello', laps = +process.argv[3] || 4, lv = +(process.argv[4] ?? 2), wet0 = +process.argv[5] || 0;
