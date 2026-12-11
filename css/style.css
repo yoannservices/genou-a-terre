@@ -174,3 +174,8 @@ html #hk-compass b { color: var(--fg); font-size: 16px; }
 .trow.me { border-color: var(--accent); }
 .hud-banner { border-radius: 999px; text-transform: none; letter-spacing: .02em; }
 html #game-loader h1 { background: none; color: var(--fg); padding: 0; }
+
+/* ---------- 2026-12-11 : affichage en jeu allégé ---------- */
+.hud-tower,.hud-keys,.hud .adapt,.hud-tr .small:last-child,.hud-tl .small,.badges span:not(.on):not(.rdy),.pedals,.hud-bc>.small,#hk-compass{display:none!important}
+.hud-tl,.hud-tr,.dash,.hud-map{background:rgba(10,12,16,.55)!important;border-color:transparent!important;box-shadow:none!important;border-radius:12px}
+.hud-bl{transform:scale(.78);transform-origin:left bottom;opacity:.85}
