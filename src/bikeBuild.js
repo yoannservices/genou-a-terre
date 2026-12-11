@@ -1,4 +1,4 @@
-// Construction de la moto + pilote (reprise de route-des-cols/js/main.js, buildBike) — repère +Z avant, +X gauche.
+// Construction de la moto + pilote (reprise de moto-route-des-cols/js/main.js, buildBike) — repère +Z avant, +X gauche.
 (function () {
   const A = (globalThis.MGP = globalThis.MGP || {}), RK = A.RK;
   const clamp = A.clamp, lerp = A.lerp;

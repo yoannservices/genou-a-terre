@@ -1,6 +1,6 @@
 // Freinage + virage : pour chaque vitesse et braquage plein, freinage plein 3 s. Affiche décélération, G latéral, glissement, lacet (|v| = dérapage), pic de lean.
 const path = require('path');
-globalThis.THREE = require('../../point-de-corde/vendor/three.min.js');
+globalThis.THREE = require('../../formule-1-point-de-corde/vendor/three.min.js');
 ['util.js', 'config.js', 'tires.js', 'carPhysics.js', 'damage.js', 'car.js'].forEach(f => require(path.join('..', 'src', f)));
 const A = globalThis.MGP;
 for (const kmh of [100, 200, 280]) for (const [st, bk] of [[0, 1], [1, 1], [1, 0.5], [0.5, 1], [1, 0]]) {

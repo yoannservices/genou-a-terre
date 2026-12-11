@@ -1,6 +1,6 @@
 // Freinage droit plein frein depuis plusieurs vitesses : décélération moyenne (G), chute, stoppie
 const path = require('path');
-globalThis.THREE = require('../../point-de-corde/vendor/three.min.js');
+globalThis.THREE = require('../../formule-1-point-de-corde/vendor/three.min.js');
 ['util.js', 'config.js', 'tires.js', 'carPhysics.js', 'damage.js', 'car.js'].forEach(f => require(path.join('..', 'src', f)));
 const A = globalThis.MGP;
 for (const kmh of [100, 200, 300]) {

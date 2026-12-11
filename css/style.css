@@ -147,3 +147,30 @@ html #hk-compass b { color: var(--fg); font-size: 16px; }
   .menu .panel { padding: 22px 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .menu button { transition: none; } }
+
+/* ---------- 2026-12-11 : sombre, calme, élégant (vert nuit, sauge, serif) : remplace les plaques blanches ---------- */
+:root { --bg: #0f1513; --bg2: #19211e; --line: #25302c; --line2: #3a4843; --fg: #e7e6df; --dim: #8d9a94;
+  --accent: #9db8a4; --paper: #e7e6df; --ink: #0f1513;
+  --display: "Cormorant Garamond", Georgia, serif; --text: Manrope, "Segoe UI", sans-serif; }
+.menu h1.plate { background: none; color: var(--fg); padding: 0; font: 500 clamp(40px, 6vw, 64px)/1 var(--display); letter-spacing: 0; }
+.menu .sub { color: var(--accent); margin-top: 6px; }
+.menu h2 { text-transform: none; letter-spacing: 0; font: 600 20px/1.2 var(--display); color: var(--fg); }
+.menu button { font: 500 24px/1.2 var(--display); letter-spacing: .01em; }
+.menu button.primary, .menu button.primary:hover { background: none; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; text-align: center; font-weight: 600; }
+.menu button.primary:hover { background: var(--accent); color: var(--ink); }
+.menu .actions button { border-radius: 999px; }
+.menu .seg button { font: 400 15px/1.2 var(--text); border-radius: 999px; }
+.row input[type=text], .row input[type=number], .row select { background: var(--bg2); border-color: transparent; border-radius: 8px; }
+.row input[type=checkbox] { background: var(--bg2); border-radius: 50%; } .row input[type=checkbox]:checked { background: var(--accent); }
+.menu .panel { border: 0; border-radius: 16px; }
+.side { background: none; color: var(--fg); }
+.side svg .ink { stroke: var(--accent); stroke-width: 1.6; }
+.side b { font: 600 26px/1.1 var(--display); } .side small { color: var(--dim); }
+.menu button.poster, .menu button.poster:hover { background: var(--bg2); color: var(--fg); border-radius: 12px; }
+.menu button.poster svg .ink { stroke: var(--accent); }
+.menu button.poster .pk { display: none; } .menu button.poster b { font: 600 19px/1.15 var(--display); } .menu button.poster small { color: var(--dim); }
+.menu tr.me td { background: rgba(157, 184, 164, .14); }
+.hud-tl, .hud-tr, .dash, .hud-map, .dmg, .tire, .trow, .hud-lights, .hud-keys, .hud-radio, .toast { background: rgba(15, 21, 19, .76); border-color: transparent; border-radius: 10px; }
+.trow.me { border-color: var(--accent); }
+.hud-banner { border-radius: 999px; text-transform: none; letter-spacing: .02em; }
+html #game-loader h1 { background: none; color: var(--fg); padding: 0; }
